@@ -309,12 +309,10 @@ export async function handler(argv: ArgumentsCamelCase<InstallArgv>) {
     logger.log('  Please copy the following configuration object and add it to your Warp MCP config:\n')
 
     // Build args array for Warp
+    // Note: Warp is macOS-only, so no Windows cmd /c wrapping needed here
     let warpArgs: Array<string>
-    let warpCommand: string
     if (isUrl(target)) {
-      const wrapped = wrapCommandForPlatform('npx', ['-y', 'mcp-remote@latest', target])
-      warpCommand = wrapped.command
-      warpArgs = [...wrapped.args]
+      warpArgs = ['-y', 'mcp-remote@latest', target]
       // Add headers as arguments for supergateway
       if (argv.header && argv.header.length > 0) {
         for (const header of argv.header) {
@@ -325,17 +323,14 @@ export async function handler(argv: ArgumentsCamelCase<InstallArgv>) {
         warpArgs.push('--header', projectHeader)
       }
     } else {
-      const cmdParts = command.split(' ')
-      const wrapped = wrapCommandForPlatform(cmdParts[0] || command, cmdParts.slice(1))
-      warpCommand = wrapped.command
-      warpArgs = wrapped.args
+      warpArgs = command.split(' ').slice(1)
     }
 
     logger.log(
       JSON.stringify(
         {
           [name]: {
-            command: warpCommand,
+            command: isUrl(target) ? 'npx' : command.split(' ')[0],
             args: warpArgs,
             env: envVars || {},
             working_directory: null,
