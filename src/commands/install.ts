@@ -67,9 +67,10 @@ function setServerConfig(
     } else if (client === 'opencode') {
       // OpenCode has a different config structure for MCP servers
       // Check for npx directly or wrapped via cmd /c npx (Windows)
-      const isNpxMcpRemote =
-        (serverConfig.command === 'npx' || serverConfig.args?.includes('npx')) &&
-        serverConfig.args?.includes('mcp-remote@latest')
+      const isNpxCommand =
+        serverConfig.command === 'npx' ||
+        (serverConfig.command === 'cmd' && serverConfig.args?.[0] === '/c' && serverConfig.args?.[1] === 'npx')
+      const isNpxMcpRemote = isNpxCommand && serverConfig.args?.includes('mcp-remote@latest')
       if (isNpxMcpRemote) {
         // For remote MCP servers, OpenCode uses a different structure
         const urlIndex = serverConfig.args.indexOf('mcp-remote@latest') + 1
